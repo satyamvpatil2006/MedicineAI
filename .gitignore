@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+backend/data/raw/*
+backend/data/processed/*
+backend/data/vector_db/*
+backend/models/*
+
+!backend/data/raw/.gitkeep
+!backend/data/processed/.gitkeep
+!backend/data/vector_db/.gitkeep
+!backend/models/.gitkeep
