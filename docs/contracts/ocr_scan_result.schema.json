@@ -1,0 +1,262 @@
+{
+  "$defs": {
+    "CodeItem": {
+      "properties": {
+        "data": {
+          "title": "Data",
+          "type": "string"
+        },
+        "format": {
+          "title": "Format",
+          "type": "string"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "front",
+                "back"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Side"
+        }
+      },
+      "required": [
+        "data",
+        "format"
+      ],
+      "title": "CodeItem",
+      "type": "object"
+    },
+    "Codes": {
+      "properties": {
+        "qr_codes": {
+          "items": {
+            "$ref": "#/$defs/CodeItem"
+          },
+          "title": "Qr Codes",
+          "type": "array"
+        },
+        "barcodes": {
+          "items": {
+            "$ref": "#/$defs/CodeItem"
+          },
+          "title": "Barcodes",
+          "type": "array"
+        }
+      },
+      "title": "Codes",
+      "type": "object"
+    },
+    "ExtractedFields": {
+      "properties": {
+        "brand_name": {
+          "$ref": "#/$defs/TextField"
+        },
+        "generic_name": {
+          "$ref": "#/$defs/TextField"
+        },
+        "strength": {
+          "$ref": "#/$defs/TextField"
+        },
+        "manufacturer": {
+          "$ref": "#/$defs/TextField"
+        },
+        "marketed_by": {
+          "$ref": "#/$defs/TextField"
+        },
+        "batch_number": {
+          "$ref": "#/$defs/TextField"
+        },
+        "manufacturing_date": {
+          "$ref": "#/$defs/TextField"
+        },
+        "expiry_date": {
+          "$ref": "#/$defs/TextField"
+        },
+        "mrp": {
+          "$ref": "#/$defs/MoneyField"
+        },
+        "dosage_form": {
+          "$ref": "#/$defs/TextField"
+        },
+        "manufacturing_license": {
+          "$ref": "#/$defs/TextField"
+        }
+      },
+      "title": "ExtractedFields",
+      "type": "object"
+    },
+    "ImageInfo": {
+      "properties": {
+        "front": {
+          "$ref": "#/$defs/ImageSide"
+        },
+        "back": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageSide"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "front"
+      ],
+      "title": "ImageInfo",
+      "type": "object"
+    },
+    "ImageSide": {
+      "properties": {
+        "image_filename": {
+          "title": "Image Filename",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_filename"
+      ],
+      "title": "ImageSide",
+      "type": "object"
+    },
+    "MoneyField": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "currency": {
+          "default": "INR",
+          "title": "Currency",
+          "type": "string"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "title": "MoneyField",
+      "type": "object"
+    },
+    "ScanWarning": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ScanWarning",
+      "type": "object"
+    },
+    "TextField": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        }
+      },
+      "title": "TextField",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "success",
+        "partial",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "image_info": {
+      "$ref": "#/$defs/ImageInfo"
+    },
+    "extracted_fields": {
+      "$ref": "#/$defs/ExtractedFields"
+    },
+    "codes": {
+      "$ref": "#/$defs/Codes"
+    },
+    "raw_ocr_text": {
+      "default": "",
+      "title": "Raw Ocr Text",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/ScanWarning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "request_id",
+    "status",
+    "image_info",
+    "extracted_fields"
+  ],
+  "title": "ScanResult",
+  "type": "object"
+}

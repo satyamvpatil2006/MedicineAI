@@ -1,0 +1,33 @@
+
+{
+  "request_id": "scan_mock_failed",
+  "status": "failed",
+  "image_info": {
+    "front": {"image_filename": "front.jpg"},
+    "back": null
+  },
+  "extracted_fields": {
+    "brand_name": {"value": null, "confidence": 0.0},
+    "generic_name": {"value": null, "confidence": 0.0},
+    "strength": {"value": null, "confidence": 0.0},
+    "manufacturer": {"value": null, "confidence": 0.0},
+    "marketed_by": {"value": null, "confidence": 0.0},
+    "batch_number": {"value": null, "confidence": 0.0},
+    "manufacturing_date": {"value": null, "confidence": 0.0},
+    "expiry_date": {"value": null, "confidence": 0.0},
+    "mrp": {"value": null, "currency": "INR", "confidence": 0.0},
+    "dosage_form": {"value": null, "confidence": 0.0},
+    "manufacturing_license": {"value": null, "confidence": 0.0}
+  },
+  "codes": {
+    "qr_codes": [],
+    "barcodes": []
+  },
+  "raw_ocr_text": "",
+  "warnings": [
+    {
+      "code": "NO_TEXT_DETECTED",
+      "message": "No readable text was detected in the uploaded image"
+    }
+  ]
+}
