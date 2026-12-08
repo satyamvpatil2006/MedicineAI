@@ -1,4 +1,5 @@
 import numpy as np
+
 from backend.ocr.config import get_settings
 from backend.ocr.engines.mock_engine import MockEngine
 from backend.ocr.engines.runner import ocr_best_variant
