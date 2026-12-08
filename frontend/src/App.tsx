@@ -1,6 +1,12 @@
-
 import { useMemo, useState, type FormEvent } from 'react'
 import './App.css'
+import {
+  getMyPharmacies,
+  getPharmacyStock,
+  getPublicPharmacies,
+  login,
+  logout,
+} from './api'
 
 type Role = 'pharmacy' | 'user'
 type Medicine = {
@@ -55,10 +61,35 @@ function App() {
       : new Date(first.expiry).getTime() - new Date(second.expiry).getTime()),
   [category, search, sortBy, stock])
 
-  function signIn(event: FormEvent<HTMLFormElement>, selectedRole: Role) {
+  async function signIn(event: FormEvent<HTMLFormElement>, selectedRole: Role) {
     event.preventDefault()
-    setLoginMessage('Demo access only. Sign-in is not connected to an authentication service yet.')
-    setRole(selectedRole)
+    const form = new FormData(event.currentTarget)
+    const email = String(form.get('email') || form.get('pharmacy-email') || form.get('pharmacy-id') || form.get('user-email') || '')
+    const password = String(form.get('password') || form.get('pharmacy-password') || form.get('user-password') || '')
+
+    try {
+      const user = await login(email, password)
+      const requiredRole = selectedRole === 'pharmacy' ? 'pharmacy_admin' : 'user'
+      if (user.role !== requiredRole) {
+        logout()
+        setLoginMessage(`This account cannot open the ${selectedRole} workspace.`)
+        return
+      }
+
+      setRole(selectedRole)
+      setLoginMessage('Signed in securely.')
+
+      if (selectedRole === 'pharmacy') {
+        const owned = await getMyPharmacies()
+        if (owned.length > 0) {
+          await getPharmacyStock(owned[0].id)
+        }
+      } else {
+        await getPublicPharmacies()
+      }
+    } catch (error) {
+      setLoginMessage(error instanceof Error ? error.message : 'Sign-in failed.')
+    }
   }
 
   function requestLocation() {
@@ -97,7 +128,7 @@ function App() {
       <div className="cleardose-app">
         <header className="cd-header">
           <Brand />
-          <div className="cd-header-right"><span className="cd-demo-label"><span /> Demo workspace</span><button className="cd-text-button" onClick={() => { setRole(null); setLoginMessage(''); setLocation(null); setLocationMessage('Enable location to see your position on the map.'); setLocationLoading(false); resetFilters() }}>Sign out</button></div>
+          <div className="cd-header-right"><span className="cd-demo-label"><span /> Connected workspace</span><button className="cd-text-button" onClick={() => { logout(); setRole(null); setLoginMessage(''); setLocation(null); setLocationMessage('Enable location to see your position on the map.'); setLocationLoading(false); resetFilters() }}>Sign out</button></div>
         </header>
         <main className="cd-dashboard">
           <div className="cd-dashboard-heading">
@@ -161,7 +192,7 @@ function App() {
           <div className="cd-hero-art" aria-hidden="true"><div className="cd-art-orbit cd-art-orbit-one" /><div className="cd-art-orbit cd-art-orbit-two" /><div className="cd-art-cross">+</div><div className="cd-art-capsule cd-capsule-one"><span /></div><div className="cd-art-capsule cd-capsule-two"><span /></div><div className="cd-art-capsule cd-capsule-three"><span /></div><div className="cd-art-card"><span className="cd-art-card-icon">✚</span><div><small>YOUR HEALTH, IN FOCUS</small><strong>Clear information.<br />Confident choices.</strong></div><span className="cd-art-card-arrow">↗</span></div><div className="cd-art-caption">A LITTLE MORE CLARITY, EVERY DAY</div></div>
         </section>
         <section className="cd-access-section" id="access"><div className="cd-section-intro"><div><p className="cd-overline">WELCOME TO CLEArdose</p><h2>Where would you like to begin?</h2></div><p>Choose the workspace that fits you.</p></div><div className="cd-access-grid">
-          <article className="cd-access-card cd-role-card"><div className="cd-access-card-top"><span className="cd-access-icon cd-pharmacy-icon">⌂</span><span className="cd-card-index">01 / PHARMACY</span></div><h3>Pharmacy sign in</h3><p>Review stock, batch details, and upcoming expiry dates.</p><form onSubmit={(event) => signIn(event, 'pharmacy')}><label htmlFor="pharmacy-id">Pharmacy ID</label><input id="pharmacy-id" name="pharmacy-id" placeholder="Enter your pharmacy ID" required /><label htmlFor="pharmacy-password">Password</label><input id="pharmacy-password" name="pharmacy-password" type="password" placeholder="Enter password" required /><button type="submit" className="cd-card-button">Open pharmacy dashboard <span>→</span></button></form></article>
+          <article className="cd-access-card cd-role-card"><div className="cd-access-card-top"><span className="cd-access-icon cd-pharmacy-icon">⌂</span><span className="cd-card-index">01 / PHARMACY</span></div><h3>Pharmacy sign in</h3><p>Review stock, batch details, and upcoming expiry dates.</p><form onSubmit={(event) => signIn(event, 'pharmacy')}><label htmlFor="pharmacy-email">Email address</label><input id="pharmacy-email" name="pharmacy-email" type="email" placeholder="owner@example.com" required /><label htmlFor="pharmacy-password">Password</label><input id="pharmacy-password" name="pharmacy-password" type="password" placeholder="Enter password" required /><button type="submit" className="cd-card-button">Open pharmacy dashboard <span>→</span></button></form></article>
           <article className="cd-access-card cd-role-card cd-user-card"><div className="cd-access-card-top"><span className="cd-access-icon cd-user-icon">◎</span><span className="cd-card-index">02 / PERSONAL</span></div><h3>User sign in</h3><p>Explore medicine information and see the nearby-pharmacy map.</p><form onSubmit={(event) => signIn(event, 'user')}><label htmlFor="user-email">Email address</label><input id="user-email" name="user-email" type="email" placeholder="you@example.com" required /><label htmlFor="user-password">Password</label><input id="user-password" name="user-password" type="password" placeholder="Enter password" required /><button type="submit" className="cd-card-button">Open user dashboard <span>→</span></button></form></article>
           <article className="cd-access-card cd-about-card" id="about"><div className="cd-access-card-top"><span className="cd-access-icon cd-about-icon">✳</span><span className="cd-card-index">03 / ABOUT</span></div><h3>Medicine, with more clarity.</h3><p>Cleardose brings medicine details and pharmacy discovery into one calm, easy-to-use place.</p><div className="cd-about-points"><div><span>01</span><p><strong>Understand</strong><small>See essential medicine details in one view.</small></p></div><div><span>02</span><p><strong>Keep track</strong><small>Help pharmacies review stock and expiry dates.</small></p></div><div><span>03</span><p><strong>Find local care</strong><small>Use your location to explore nearby pharmacies.</small></p></div></div><span className="cd-about-footnote">A MedicineAI project prototype</span></article>
         </div><p className="cd-signin-footnote">Prototype sign-in opens a sample workspace. Authentication and live pharmacy data are not connected.</p></section>
