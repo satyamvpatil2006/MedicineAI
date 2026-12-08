@@ -1,0 +1,38 @@
+
+{
+  "request_id": "scan_mock_partial",
+  "status": "partial",
+  "image_info": {
+    "front": {"image_filename": "front.jpg"},
+    "back": {"image_filename": "back.jpg"}
+  },
+  "extracted_fields": {
+    "brand_name": {"value": "Augmentin 625 Duo Tablet", "confidence": 0.98},
+    "generic_name": {"value": "Amoxycillin + Clavulanic Acid", "confidence": 0.95},
+    "strength": {"value": "500 mg + 125 mg", "confidence": 0.96},
+    "manufacturer": {"value": "GlaxoSmithKline", "confidence": 0.94},
+    "marketed_by": {"value": "GlaxoSmithKline Pharmaceuticals Ltd", "confidence": 0.9},
+    "batch_number": {"value": "BATCH123", "confidence": 0.91},
+    "manufacturing_date": {"value": "2025-01", "confidence": 0.97},
+    "expiry_date": {"value": null, "confidence": 0.0},
+    "mrp": {"value": 223.42, "currency": "INR", "confidence": 0.93},
+    "dosage_form": {"value": "Tablet", "confidence": 0.9},
+    "manufacturing_license": {"value": null, "confidence": 0.0}
+  },
+  "codes": {
+    "qr_codes": [
+      {"data": "https://example.com/verify?id=123", "format": "QRCode", "side": "back"}
+    ],
+    "barcodes": [
+      {"data": "8901234567890", "format": "EAN13", "side": "back"}
+    ]
+  },
+  "raw_ocr_text": "AUGMENTIN 625 DUO TABLET\nBatch No. BATCH123\nMFG 01/2025\nM.R.P. Rs. 223.42",
+  "warnings": [
+    {
+      "code": "LOW_CONFIDENCE",
+      "message": "Expiry date could not be clearly identified",
+      "field": "expiry_date"
+    }
+  ]
+}
