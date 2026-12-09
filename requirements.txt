@@ -8,4 +8,12 @@ sentence-transformers
 faiss-cpu
 paddleocr
 zxing-cpp
-pytesseract 
+pytesseract
+python-multipart
+sqlalchemy
+psycopg[binary]
+pytest
+httpx
+email-validator
+passlib[bcrypt]
+python-jose[cryptography]
