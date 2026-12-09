@@ -11,3 +11,39 @@ backend/models/*
 !backend/data/processed/.gitkeep
 !backend/data/vector_db/.gitkeep
 !backend/models/.gitkeep
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Frontend dependencies/build
+node_modules/
+dist/

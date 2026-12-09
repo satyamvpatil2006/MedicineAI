@@ -36,3 +36,18 @@ AI-assisted medicine authenticity screening, medicine identification, RAG-based 
 
 Do not put API keys in source code. Use `.env`.
 Do not treat an AI screening result as laboratory/manufacturer authentication.
+
+## Running
+
+```
+pip install -r requirements.txt          # also install Tesseract OCR on your system
+cp .env.example .env                     # set DATABASE_URL and JWT_SECRET_KEY
+uvicorn backend.main:app --reload        # backend  -> http://127.0.0.1:8000
+cd frontend && npm install && npm run dev  # frontend -> http://localhost:5173
+```
+
+To enable medicine identification, put `indian_pharma_data.csv` in
+`backend/data/raw/` and run `python -m scripts.build_index`.
+
+Pipeline stages with no implementation yet (vision, verification,
+counterfeit model, report) are shown as **NOT YET DONE** in the frontend.
