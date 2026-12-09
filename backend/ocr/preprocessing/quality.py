@@ -24,34 +24,54 @@ def assess_quality(
     side: str,
     s: OCRSettings,
 ) -> QualityReport:
-    # Convert RGB image to grayscale
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
 
-    # Measure image sharpness (lower means more blurry)
-    blur = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    # Divide the image into regions to reduce background influence.
+    h, w = gray.shape
+    tiles = []
 
-    # Calculate average brightness
-    bright = float(gray.mean())
+    for y in range(0, h, max(1, h // 4)):
+        for x in range(0, w, max(1, w // 4)):
+            tile = gray[y:min(y + h // 4, h), x:min(x + w // 4, w)]
+            if tile.size:
+                tiles.append(tile)
 
-    # Calculate proportion of almost-white pixels
-    glare = float((gray >= 250).mean())
+    # Measure sharpness in regions containing visible edges.
+    sharpness = []
+    for tile in tiles:
+        if tile.std() > 10:
+            sharpness.append(
+                float(cv2.Laplacian(tile, cv2.CV_64F).var())
+            )
+
+    blur = (
+        float(np.median(sharpness))
+        if sharpness
+        else float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    )
+
+    # Use regional brightness instead of only the whole-image average.
+    brightness = float(np.median([tile.mean() for tile in tiles]))
+
+    # Detect localized near-white regions, not uniformly white packaging.
+    glare_mask = gray >= 250
+    glare = float(glare_mask.mean())
+    localized_glare = 0.05 < glare < 0.35 and gray.std() > 15
 
     label = side.capitalize()
     warnings = []
     factor = 1.0
 
-    # Check for blur
     if blur < s.blur_threshold:
         warnings.append(
             wc.warn(
                 wc.IMAGE_BLURRY,
-                f"{label} image looks blurry; results may be unreliable.",
+                f"{label} image may be blurry; results may be unreliable.",
             )
         )
         factor *= 0.85
 
-    # Check for darkness
-    if bright < s.dark_threshold:
+    if brightness < s.dark_threshold:
         warnings.append(
             wc.warn(
                 wc.IMAGE_TOO_DARK,
@@ -60,17 +80,15 @@ def assess_quality(
         )
         factor *= 0.9
 
-    # Check for glare
-    if glare > s.glare_ratio:
+    if localized_glare:
         warnings.append(
             wc.warn(
                 wc.IMAGE_GLARE,
-                f"{label} image has strong glare or reflections.",
+                f"{label} image may have strong glare or reflections.",
             )
         )
         factor *= 0.9
 
-    # Check for low resolution
     if max(original_size) < s.warn_low_res_long_side:
         warnings.append(
             wc.warn(
@@ -82,7 +100,7 @@ def assess_quality(
 
     return QualityReport(
         blur_score=blur,
-        brightness=bright,
+        brightness=brightness,
         glare_ratio=glare,
         factor=max(factor, 0.6),
         warnings=warnings,

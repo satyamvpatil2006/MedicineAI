@@ -27,13 +27,13 @@ def test_dark_image_detects_darkness():
     assert any(w.code == "IMAGE_TOO_DARK" for w in report.warnings)
 
 
-def test_mostly_white_image_detects_glare():
+def test_uniform_white_image_does_not_detect_glare():
     img = Image.new("RGB", (900, 700), "white")
     report = assess_quality(
         np.array(img), img.size, "front", OCRSettings()
     )
 
-    assert any(w.code == "IMAGE_GLARE" for w in report.warnings)
+    assert not any(w.code == "IMAGE_GLARE" for w in report.warnings)
 
 
 def test_low_resolution_warning():

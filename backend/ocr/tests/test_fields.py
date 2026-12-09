@@ -102,3 +102,96 @@ def test_empty_lines():
 
 def test_ocr_typo_is_not_corrected():
     assert extract_brand(lines(["AUGMENTlN 625"])).value == "AUGMENTlN 625"
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("BATCH # AB1234", "AB1234"),
+        ("BATCH NUMBER: XY123", "XY123"),
+        ("LOT NO. LM456", "LM456"),
+        ("B/N: PQ789", "PQ789"),
+    ],
+)
+def test_batch_label_variations(text, expected):
+    result = extract_batch(lines([text]))
+    assert (result.value if result else None) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("EXP DT: 08/2027", "2027-08"),
+        ("EXPIRY DATE: DEC 2028", "2028-12"),
+        ("USE BEFORE: 11/2027", "2027-11"),
+    ],
+)
+def test_expiry_label_variations(text, expected):
+    result = extract_expiry(lines([text]))
+    assert (result.value if result else None) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("MFD: 05/2025", "2025-05"),
+        ("MFG DATE: 06/2025", "2025-06"),
+        ("DATE OF MANUFACTURE: 07/2025", "2025-07"),
+    ],
+)
+def test_mfg_label_variations(text, expected):
+    result = extract_mfg_date(lines([text]))
+    assert (result.value if result else None) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("M.R.P. ₹ 58.00", 58.00),
+        ("MRP: Rs 120.50", 120.50),
+        ("M.R.P. INR 99.00", 99.00),
+    ],
+)
+def test_mrp_label_variations(text, expected):
+    result = extract_mrp(lines([text]))
+    assert result.value == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("MFG LIC NO: M/123/2010", "M/123/2010"),
+        ("Licence No. 123/ABC/2020", "123/ABC/2020"),
+    ],
+)
+def test_license_label_variations(text, expected):
+    result = extract_license(lines([text]))
+    assert (result.value if result else None) == expected
+
+def test_extract_generic_after_contains():
+    from backend.ocr.extraction.fields import extract_generic
+
+    result = extract_generic(
+        lines(["Each tablet contains: Mefenamic Acid 250 mg"])
+    )
+
+    assert result is not None
+    assert "Mefenamic Acid" in result.value
+
+
+def test_extract_generic_after_composition():
+    from backend.ocr.extraction.fields import extract_generic
+
+    result = extract_generic(
+        lines(["Composition: Paracetamol 500 mg"])
+    )
+
+    assert result is not None
+    assert "Paracetamol" in result.value
+
+
+def test_generic_missing_without_ingredient_label():
+    from backend.ocr.extraction.fields import extract_generic
+
+    result = extract_generic(lines(["Store in a cool and dry place"]))
+
+    assert result is None

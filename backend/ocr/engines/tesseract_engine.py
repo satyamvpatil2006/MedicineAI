@@ -1,3 +1,4 @@
+
 import numpy as np
 import pytesseract
 from pytesseract import Output
@@ -8,13 +9,19 @@ from backend.ocr.engines.base import OCREngine, OCRLine
 class TesseractEngine(OCREngine):
     name = "tesseract"
 
-    def __init__(self, psm_modes: list[int], tesseract_cmd: str | None = None):
+    def __init__(
+        self,
+        psm_modes: list[int],
+        tesseract_cmd: str | None = None,
+    ):
         self.psm_modes = psm_modes
+
         if tesseract_cmd:
             pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
     def read(self, image: np.ndarray) -> list[OCRLine]:
-        best, best_score = [], -1.0
+        best: list[OCRLine] = []
+        best_score = -1.0
 
         for psm in self.psm_modes:
             data = pytesseract.image_to_data(
@@ -24,10 +31,24 @@ class TesseractEngine(OCREngine):
             )
 
             lines = self._group_lines(data)
-            score = sum(len(line.text) * line.confidence for line in lines)
+
+            if not lines:
+                continue
+
+            total_chars = sum(
+                len(line.text.strip()) for line in lines
+            )
+
+            avg_confidence = sum(
+                line.confidence for line in lines
+            ) / len(lines)
+
+            text_bonus = min(total_chars / 100, 1.0) * 0.05
+            score = avg_confidence + text_bonus
 
             if score > best_score:
-                best, best_score = lines, score
+                best = lines
+                best_score = score
 
         return best
 
