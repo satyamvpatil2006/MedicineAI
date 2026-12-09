@@ -1,22 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@400;500;600&display=swap');
 
 :root {
-  font-family: 'DM Sans', sans-serif;
-  color: #18332e;
-  background: #f8fbf9;
+  font-family: Inter, system-ui, sans-serif;
+  color: #eaf4f3;
+  background: #04141a;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --color-primary: #087f68;
-  --color-primary-dark: #066754;
-  --color-text: #18332e;
-  --color-muted: #718078;
-  --color-surface: #ffffff;
-  --color-border: #e8efeb;
+  --color-primary: #2ef2d0;
+  --color-primary-dark: #19d3b8;
+  --color-text: #eaf4f3;
+  --color-muted: rgba(234, 244, 243, 0.64);
+  --color-surface: #082a2e;
+  --color-border: rgba(255, 255, 255, 0.13);
   --radius-card: 18px;
-  --shadow-soft: 0 12px 35px rgba(24, 51, 46, 0.08);
+  --shadow-soft: 0 12px 35px rgba(0, 0, 0, 0.25);
   --mono: ui-monospace, Consolas, monospace;
 }
 
